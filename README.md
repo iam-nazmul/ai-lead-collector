@@ -1,454 +1,178 @@
-# Server
+# AI Lead Collector
+
+Curated freelance dev leads from Hacker News "Who is Hiring" and "Seeking Freelancer" threads — filtered, extracted, and scored by Claude, delivered to your inbox daily.
+
+## How it works
 
 ```
-ssh nazmul@31.220.94.35
+HN API → Filter (Haiku) → Extract (Sonnet) → Score per user (Sonnet) → Digest email + Dashboard
 ```
 
-### Init bench
-```
-bench init --frappe-branch version-16 FOODSERVICE_OPERATIONS_PLATFORM
-```
-
-### Create new site
-```
-bench new-site cafe.localhost
-bench new-site ritmise.glascutr.com
-```
-
-
-
-
-
-### Get app
-```
-bench get-app erpnext --branch version-16
-bench get-app hrms --branch version-16
-bench get-app crm --branch main
-bench get-app  helpdesk --branch main
-bench get-app telephony --branch develop
-
-bench get-app https://github.com/The-commit-company/commit
-
-```
-
-
-### Install app
-
-```
-bench --site cafe.localhost install-app erpnext hrms crm helpdesk telephony
-bench --site ritmise.localhost install-app erpnext ritmise
-
-bench --site ritmise.localhost install-app commit
-
-# https://ritmise.localhost:8000/commit
-
-```
-
-### Start bench
-
-```
-bench start
-```
-
-### Bench version
-```
-bench version
-```
-
-
-### CMD
-```
-sudo chmod -R 777 .
-
-bench config dns_multitenant on
-
-bench set-config -g developer_mode 1
-
-bench config http_timeout 400000
-
-
-bench --site ritmise.localhost add-to-hosts
-
-```
-
-### Create New app `cafe_ops`
-
-```
-bench new-app cafe_ops
-
-bench --site cafe.localhost install-app cafe_ops
-```
-
----
-
-## ritmise.localhost
-
-```
-bench new-app ritmise
-
-bench new-site ritmise.localhost 
-
-bench --site ritmise.localhost add-to-hosts
-
-bench --site ritmise.localhost migrate
-
-bench build
-
-
-```
-
-
-
----
-
-Here's a complete guide to building a frontend app with Vue 3 + Frappe UI:
-
----
-
-## 1. Scaffold the Project
-
-```bash
-npm create vite@latest my-app -- --template vue
-cd my-app
-npm install
-```
-
----
-
-## 2. Install Dependencies
-
-```bash
-# Tailwind v3 (frappe-ui doesn't support v4)
-npm install -D tailwindcss@3 postcss autoprefixer
-
-# Frappe UI
-npm install frappe-ui
-
-# Vue Router (recommended)
-npm install vue-router@4
-```
-
-Initialize Tailwind:
-
-```bash
-npx tailwindcss init -p
-```
-
----
-
-## 3. Configure Tailwind
-
-```js
-// tailwind.config.js
-module.exports = {
-  presets: [require('frappe-ui/tailwind/preset.js')],
-  content: [
-    './index.html',
-    './src/**/*.{vue,js,ts}',
-    './node_modules/frappe-ui/src/components/**/*.{vue,js,ts}',
-  ],
-  theme: {
-    extend: {},
-  },
-  plugins: [],
-}
-```
-
----
-
-## 4. Setup CSS
-
-```css
-/* src/index.css */
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-```
-
----
-
-## 5. Setup `main.js`
-
-```js
-import { createApp } from 'vue'
-import { FrappeUI } from 'frappe-ui'
-import router from './router'
-import App from './App.vue'
-import './index.css'
-import 'frappe-ui/dist/frappe-ui.css'
-
-const app = createApp(App)
-app.use(router)
-app.use(FrappeUI)
-app.mount('#app')
-```
-
----
-
-## 6. Setup Router
-
-```js
-// src/router.js
-import { createRouter, createWebHistory } from 'vue-router'
-import Home from './pages/Home.vue'
-import Login from './pages/Login.vue'
-
-export default createRouter({
-  history: createWebHistory(),
-  routes: [
-    { path: '/', component: Home },
-    { path: '/login', component: Login },
-  ],
-})
-```
-
----
-
-## 7. Project Structure
-
-```
-src/
-├── components/       # Reusable components
-├── pages/            # Route-level pages
-│   ├── Home.vue
-│   └── Login.vue
-├── router.js
-├── main.js
-└── index.css
-```
-
----
-
-## 8. Example Pages
-
-**Login Page** — using Frappe UI's `Button` and `TextInput`:
-
-```vue
-<!-- src/pages/Login.vue -->
-<template>
-  <div class="min-h-screen flex items-center justify-center bg-gray-50">
-    <div class="bg-white rounded-xl shadow p-8 w-full max-w-sm space-y-4">
-      <h1 class="text-xl font-semibold text-gray-800">Sign In</h1>
-
-      <FormControl
-        label="Email"
-        type="email"
-        v-model="email"
-        placeholder="you@example.com"
-      />
-      <FormControl
-        label="Password"
-        type="password"
-        v-model="password"
-        placeholder="••••••••"
-      />
-
-      <Button
-        variant="solid"
-        theme="blue"
-        class="w-full"
-        :loading="loading"
-        @click="handleLogin"
-      >
-        Sign In
-      </Button>
-    </div>
-  </div>
-</template>
-
-<script setup>
-import { ref } from 'vue'
-import { Button, FormControl } from 'frappe-ui'
-
-const email = ref('')
-const password = ref('')
-const loading = ref(false)
-
-async function handleLogin() {
-  loading.value = true
-  // your login logic here
-  loading.value = false
-}
-</script>
-```
-
-**Home Page** — using `ListView` and `Dialog`:
-
-```vue
-<!-- src/pages/Home.vue -->
-<template>
-  <div class="p-6 space-y-4">
-    <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold text-gray-800">Tasks</h1>
-      <Button variant="solid" theme="blue" @click="showDialog = true">
-        Add Task
-      </Button>
-    </div>
-
-    <!-- List -->
-    <div class="bg-white rounded-xl shadow divide-y">
-      <div
-        v-for="task in tasks"
-        :key="task.id"
-        class="flex items-center justify-between px-4 py-3"
-      >
-        <span class="text-gray-700">{{ task.title }}</span>
-        <Badge :label="task.status" :theme="task.status === 'Done' ? 'green' : 'orange'" />
-      </div>
-    </div>
-
-    <!-- Add Task Dialog -->
-    <Dialog
-      v-model="showDialog"
-      :options="{
-        title: 'New Task',
-        actions: [
-          { label: 'Add', variant: 'solid', theme: 'blue', onClick: addTask },
-          { label: 'Cancel', onClick: () => (showDialog = false) },
-        ],
-      }"
-    >
-      <template #body-content>
-        <FormControl label="Task Title" v-model="newTask" placeholder="Enter task..." />
-      </template>
-    </Dialog>
-  </div>
-</template>
-
-<script setup>
-import { ref } from 'vue'
-import { Button, Badge, Dialog, FormControl } from 'frappe-ui'
-
-const showDialog = ref(false)
-const newTask = ref('')
-const tasks = ref([
-  { id: 1, title: 'Setup project', status: 'Done' },
-  { id: 2, title: 'Build UI', status: 'In Progress' },
-])
-
-function addTask() {
-  if (newTask.value.trim()) {
-    tasks.value.push({
-      id: Date.now(),
-      title: newTask.value,
-      status: 'In Progress',
-    })
-    newTask.value = ''
-    showDialog.value = false
-  }
-}
-</script>
-```
-
----
-
-## 9. Commonly Used Frappe UI Components
-
-| Component | Usage |
+1. **Ingestion** (every hour) — fetches new comments from this month's HN hiring threads, skipping already-seen comment IDs.
+2. **Filter Agent** (`claude-haiku-4-5`) — cheap binary classifier. Is this a freelance dev opportunity? Drops ~70% of noise.
+3. **Extractor Agent** (`claude-sonnet-4-6`) — pulls structured fields: stack, budget, remote, timeline, contact, lead type.
+4. **Scorer Agent** (`claude-sonnet-4-6`) — scores 1–10 fit per user using their stack preferences and past thumbs feedback as context.
+5. **Digest** (7 AM daily) — top-N leads per user rendered as HTML email, sent via Resend.
+6. **Dashboard** — list, filter, thumbs up/down, mark contacted. Feedback loops back into next scoring run.
+
+## Stack
+
+| Layer | Tech |
 |---|---|
-| `Button` | Actions, form submits |
-| `FormControl` | Text, email, password inputs |
-| `Dialog` | Modals and confirmations |
-| `Badge` | Status labels |
-| `Dropdown` | Menu dropdowns |
-| `Tabs` | Tab navigation |
-| `Tooltip` | Hover hints |
-| `Spinner` | Loading states |
-| `ListView` | Data lists |
-| `Breadcrumbs` | Page navigation |
+| Backend | Python 3.11 + FastAPI + APScheduler |
+| AI Agents | Anthropic SDK (Haiku + Sonnet) with prompt caching |
+| Database | Supabase (Postgres + Auth) |
+| Email | Resend |
+| Frontend | Next.js 14 (App Router) + Tailwind CSS |
+| Hosting | Railway/Fly.io (backend) · Vercel (frontend) |
 
----
-
-## 10. Connecting to Frappe Backend (optional)
-
-Frappe UI ships built-in resource helpers for calling Frappe APIs:
-
-```js
-import { createResource } from 'frappe-ui'
-
-const todos = createResource({
-  url: 'frappe.client.get_list',
-  params: { doctype: 'ToDo', fields: ['name', 'description', 'status'] },
-  auto: true, // fetch on mount
-})
-
-// In template:
-// todos.data, todos.loading, todos.error
-```
-
-This is the fastest way to build Frappe-connected frontends without writing manual `fetch` calls.
-
-
-
-Inventory 
-  Supplier
-  Purchase
-  Customer
-  Sales
-Stock
-  Item
-  Critical Item Counts and Low Stock
-  Baked Goods and Perishables
-  Stockout Tracking
-
-Daily Operations
-Task Management
-Reporting and Owner Dashboard
-
-
-
-
-# Sidebar
-
-Dashboard
-
-Inventory
-  Item
-  Stock Entry
-  Stock Balance (Report)
-
-Parties
-  Customer
-  Supplier
-  Master Data
-    Customer Group
-    Supplier Group
-
-Settings
-  User Profile
-  System Settings
-
-
-
+## Project structure
 
 ```
-Analyze the app crm in my apps directory how they handled the Dynamic form layout kept in a json. I want to bring the approch in ritmise app. stating with the item form. also bring the dynamic listview from crm
+ai-lead-collector/
+├── backend/
+│   ├── app/
+│   │   ├── main.py               # FastAPI app + CORS + lifespan
+│   │   ├── config.py             # Pydantic settings from env
+│   │   ├── database.py           # Supabase client singleton
+│   │   ├── scheduler.py          # APScheduler (ingestion + digest cron)
+│   │   ├── agents/
+│   │   │   ├── filter_agent.py   # Haiku — is this an opportunity?
+│   │   │   ├── extractor_agent.py# Sonnet — structured field extraction
+│   │   │   └── scorer_agent.py   # Sonnet — per-user 1–10 fit score
+│   │   ├── ingestion/
+│   │   │   └── hn_fetcher.py     # HN Firebase API + incremental fetch
+│   │   ├── processing/
+│   │   │   └── pipeline.py       # Filter → Extract → Score orchestration
+│   │   ├── delivery/
+│   │   │   ├── digest_builder.py # Top-N leads → HTML email
+│   │   │   └── email_sender.py   # Resend integration
+│   │   ├── models/               # Pydantic models
+│   │   └── api/routes/           # FastAPI routers (leads, users, feedback, stats)
+│   ├── supabase/migrations/
+│   │   └── 001_initial.sql       # Full schema + RLS policies + auth trigger
+│   ├── requirements.txt
+│   ├── .env.example
+│   └── Dockerfile
+├── frontend/
+│   └── src/
+│       ├── app/
+│       │   ├── page.tsx              # Login (magic link)
+│       │   └── (app)/
+│       │       ├── dashboard/        # Stats + manual ingestion trigger
+│       │       ├── leads/            # Paginated lead list with filters
+│       │       │   └── [id]/         # Lead detail + feedback actions
+│       │       └── settings/         # Preferences + digest config
+│       ├── components/
+│       │   ├── layout/Sidebar.tsx
+│       │   └── leads/LeadCard.tsx
+│       └── lib/
+│           ├── api.ts            # Authenticated API client
+│           ├── supabase.ts       # Supabase browser client
+│           └── types.ts          # Shared TypeScript types
+├── docker-compose.yml
+└── README.md
 ```
 
+## Setup
 
+### 1. Supabase
 
+1. Create a new project at [supabase.com](https://supabase.com)
+2. Run the migration: paste `backend/supabase/migrations/001_initial.sql` into the **SQL Editor**
+3. Copy your **Project URL**, **anon key**, and **service role key**
 
-http://ritmise.localhost:8000/api/v2/document/Item
+### 2. Backend
 
-http://ritmise.localhost:8000/api/v2/document/Item?fields=%22*%22
+```bash
+cd backend
+cp .env.example .env
+# Fill in ANTHROPIC_API_KEY, SUPABASE_URL, SUPABASE_ANON_KEY,
+# SUPABASE_SERVICE_KEY, RESEND_API_KEY
 
-http://ritmise.localhost:8000/api/method/frappe.desk.form.load.getdoctype?doctype=Item
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 
-https://ritmise.localhost:8000/commit
-
-bench get-app https://github.com/The-commit-company/commit
-
-
-
-
+uvicorn app.main:app --reload
+# API: http://localhost:8000
+# Docs: http://localhost:8000/docs
 ```
 
-There are 4 types of roles in Ritmise:
-For Those Type of roles which text should we use?
+### 3. Frontend
 
-Admin/Owner ---> ?
-Manager ---> ?
-Captain/Supervisor ---> ?
-Staff ---> ?
+```bash
+cd frontend
+cp .env.example .env.local
+# Fill in NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY
 
-```# ai-lead-collector
+npm install
+npm run dev
+# App: http://localhost:3000
+```
+
+### 4. Docker (production)
+
+```bash
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env
+# Fill in all values
+
+docker compose up --build
+```
+
+## API reference
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/api/leads` | List leads (filterable by score, type, stack, remote) |
+| `GET` | `/api/leads/{id}` | Lead detail |
+| `POST` | `/api/leads/{id}/feedback` | Thumbs up/down + contacted flag |
+| `GET` | `/api/users/me` | Current user profile + preferences |
+| `PUT` | `/api/users/me/preferences` | Update stack prefs, budget, digest settings |
+| `POST` | `/api/ingestion/run` | Manually trigger one ingestion cycle |
+| `GET` | `/api/stats` | Dashboard stats |
+| `GET` | `/health` | Health check |
+
+All endpoints require a Supabase JWT in `Authorization: Bearer <token>`.
+
+## Environment variables
+
+### Backend (`backend/.env`)
+
+| Variable | Required | Description |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | yes | Anthropic API key |
+| `SUPABASE_URL` | yes | Supabase project URL |
+| `SUPABASE_ANON_KEY` | yes | Supabase anon/public key |
+| `SUPABASE_SERVICE_KEY` | yes | Supabase service role key (bypasses RLS) |
+| `RESEND_API_KEY` | yes | Resend API key for email |
+| `EMAIL_FROM` | yes | Sender email address |
+| `SECRET_KEY` | yes | App secret (use `openssl rand -hex 32`) |
+| `SENTRY_DSN` | no | Sentry DSN for error tracking |
+| `INGESTION_INTERVAL_MINUTES` | no | Default: `60` |
+| `DIGEST_CRON_HOUR` | no | Default: `7` (7 AM UTC) |
+
+### Frontend (`frontend/.env.local`)
+
+| Variable | Required | Description |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | yes | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | yes | Supabase anon key |
+| `NEXT_PUBLIC_API_URL` | no | Default: `http://localhost:8000` |
+
+## Cost estimate
+
+At 1,000 HN comments/day with 3 users:
+- Filter (Haiku): ~700 calls/day → ~$0.05/day
+- Extract (Sonnet): ~300 calls/day → ~$0.45/day
+- Score (Sonnet × 3 users): ~900 calls/day → ~$1.35/day
+
+**~$1.85/day** total. Drops significantly with prompt caching on repeated system prompts (already implemented).
+
+## Extending
+
+- **More sources**: add fetchers in `backend/app/ingestion/` (Reddit, Indie Hackers, etc.)
+- **Per-timezone digests**: extend the scheduler to track each user's local 7 AM
+- **LLM observability**: set `LANGFUSE_PUBLIC_KEY` + `LANGFUSE_SECRET_KEY` and wrap agent calls with Langfuse tracing
+- **Precision tracking**: record filter/score results and run weekly precision reports against thumbs feedback

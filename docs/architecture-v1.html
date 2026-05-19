@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Lead Collector — Architecture v1</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 32px 20px;
+    min-height: 100vh;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+  h1 { font-size: 26px; margin-bottom: 6px; color: #f1f5f9; }
+  .subtitle { color: #94a3b8; margin-bottom: 28px; font-size: 14px; }
+  h2 { font-size: 18px; color: #f1f5f9; margin: 24px 0 14px; }
+
+  /* Layer-based architecture */
+  .layer {
+    background: #1e293b;
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    border-left: 4px solid;
+  }
+  .layer-1 { border-color: #8b5cf6; }
+  .layer-2 { border-color: #3b82f6; }
+  .layer-3 { border-color: #06b6d4; }
+  .layer-4 { border-color: #10b981; }
+  .layer-5 { border-color: #f59e0b; }
+
+  .layer-title {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #94a3b8;
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+  .components {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .component {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 10px 14px;
+    flex: 1;
+    min-width: 180px;
+  }
+  .component .name {
+    font-weight: 600;
+    color: #f1f5f9;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+  .component .tech {
+    font-size: 11px;
+    color: #64748b;
+    margin-bottom: 6px;
+    font-family: 'SF Mono', Monaco, monospace;
+  }
+  .component .desc {
+    font-size: 12px;
+    color: #cbd5e1;
+    line-height: 1.45;
+  }
+
+  .arrow-down {
+    text-align: center;
+    color: #475569;
+    font-size: 20px;
+    margin: -4px 0;
+  }
+
+  /* Data flow */
+  .flow-box {
+    background: #1e293b;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 20px 0;
+  }
+  .flow-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .flow-node {
+    background: #334155;
+    padding: 8px 12px;
+    border-radius: 6px;
+    color: #e2e8f0;
+  }
+  .flow-node.agent { background: #4c1d95; color: #ddd6fe; }
+  .flow-node.store { background: #064e3b; color: #a7f3d0; }
+  .flow-arrow { color: #64748b; }
+
+  /* Stack table */
+  .stack {
+    background: #1e293b;
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .stack-row {
+    display: flex;
+    padding: 8px 0;
+    border-bottom: 1px solid #334155;
+    font-size: 13px;
+  }
+  .stack-row:last-child { border-bottom: none; }
+  .stack-row .k { width: 180px; color: #94a3b8; }
+  .stack-row .v { color: #e2e8f0; flex: 1; }
+  .stack-row .v code {
+    background: #0f172a;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #93c5fd;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>AI Lead Collector — Architecture v1</h1>
+  <p class="subtitle">Web/app developers · Source: Hacker News · Delivery: Email + Dashboard</p>
+
+  <h2>System Layers</h2>
+
+  <div class="layer layer-1">
+    <div class="layer-title">1. Ingestion Layer · runs hourly</div>
+    <div class="components">
+      <div class="component">
+        <div class="name">HN Fetcher</div>
+        <div class="tech">Python · Firebase API</div>
+        <div class="desc">Pulls "Who is hiring" + "Seeking freelancer" threads. New comments only (tracks last-seen IDs).</div>
+      </div>
+      <div class="component">
+        <div class="name">Raw Queue</div>
+        <div class="tech">Redis / SQS</div>
+        <div class="desc">Buffers raw posts for processing. Lets you retry without re-fetching.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">↓</div>
+
+  <div class="layer layer-2">
+    <div class="layer-title">2. AI Processing Layer · the brain</div>
+    <div class="components">
+      <div class="component">
+        <div class="name">Filter Agent</div>
+        <div class="tech">Claude Haiku · cheap, fast</div>
+        <div class="desc">Is this a freelance dev opportunity? Yes/No + confidence. Drops 60–80% here.</div>
+      </div>
+      <div class="component">
+        <div class="name">Extractor Agent</div>
+        <div class="tech">Claude Sonnet</div>
+        <div class="desc">Pulls structured fields: stack, budget, remote, timeline, contact, type (contract/project).</div>
+      </div>
+      <div class="component">
+        <div class="name">Scorer Agent</div>
+        <div class="tech">Claude Sonnet + user prefs</div>
+        <div class="desc">Scores 1–10 fit per user. Uses their stack prefs + past thumbs feedback as context.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">↓</div>
+
+  <div class="layer layer-3">
+    <div class="layer-title">3. Data Layer</div>
+    <div class="components">
+      <div class="component">
+        <div class="name">Leads DB</div>
+        <div class="tech">Postgres (Supabase)</div>
+        <div class="desc">Structured leads, scores, user feedback, dedup hashes.</div>
+      </div>
+      <div class="component">
+        <div class="name">Users & Prefs</div>
+        <div class="tech">Postgres + Supabase Auth</div>
+        <div class="desc">Accounts, stack preferences, digest settings, feedback history.</div>
+      </div>
+      <div class="component">
+        <div class="name">Eval Store</div>
+        <div class="tech">Postgres table</div>
+        <div class="desc">Golden set + thumbs feedback. Used to measure precision over time.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">↓</div>
+
+  <div class="layer layer-4">
+    <div class="layer-title">4. Delivery Layer</div>
+    <div class="components">
+      <div class="component">
+        <div class="name">Digest Builder</div>
+        <div class="tech">Cron · 7 AM user TZ</div>
+        <div class="desc">Picks top N leads per user from last 24h, builds HTML email.</div>
+      </div>
+      <div class="component">
+        <div class="name">Email Sender</div>
+        <div class="tech">Resend / Postmark</div>
+        <div class="desc">Sends digest, tracks opens & clicks per lead.</div>
+      </div>
+      <div class="component">
+        <div class="name">Web Dashboard</div>
+        <div class="tech">Next.js + Tailwind</div>
+        <div class="desc">List, filter, lead detail, thumbs up/down, mark contacted.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">↓</div>
+
+  <div class="layer layer-5">
+    <div class="layer-title">5. Observability & Ops</div>
+    <div class="components">
+      <div class="component">
+        <div class="name">Metrics</div>
+        <div class="tech">PostHog / simple SQL</div>
+        <div class="desc">Leads/day, precision, open rate, $/lead, churn.</div>
+      </div>
+      <div class="component">
+        <div class="name">LLM Logs</div>
+        <div class="tech">Langfuse / Helicone</div>
+        <div class="desc">Prompts, tokens, latency, cost. Critical for tuning.</div>
+      </div>
+      <div class="component">
+        <div class="name">Error Tracking</div>
+        <div class="tech">Sentry</div>
+        <div class="desc">Failed scrapes, LLM errors, email bounces.</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>End-to-End Data Flow</h2>
+  <div class="flow-box">
+    <div class="flow-row">
+      <div class="flow-node">HN API</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-node store">Raw Queue</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-node agent">Filter</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-node agent">Extract</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-node store">Leads DB</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-node agent">Score (per user)</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-node">Digest</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-node">📧 + 🖥</div>
+    </div>
+    <p style="margin-top: 14px; font-size: 12px; color: #94a3b8;">
+      Feedback loop: user thumbs ↑/↓ on dashboard → Eval Store → improves Scorer's context next run.
+    </p>
+  </div>
+
+  <h2>Recommended Stack</h2>
+  <div class="stack">
+    <div class="stack-row"><div class="k">Backend</div><div class="v"><code>Python 3.11 + FastAPI</code> — clean async, great LLM ecosystem</div></div>
+    <div class="stack-row"><div class="k">Agents</div><div class="v"><code>Anthropic SDK</code> + simple orchestration (skip heavy frameworks for v1)</div></div>
+    <div class="stack-row"><div class="k">Database</div><div class="v"><code>Supabase</code> — Postgres + auth + storage in one</div></div>
+    <div class="stack-row"><div class="k">Queue / Scheduler</div><div class="v"><code>Redis</code> + <code>APScheduler</code>, or just Supabase cron for v1</div></div>
+    <div class="stack-row"><div class="k">Frontend</div><div class="v"><code>Next.js 14 + Tailwind + shadcn/ui</code> — fast to build, looks decent</div></div>
+    <div class="stack-row"><div class="k">Email</div><div class="v"><code>Resend</code> — best DX for transactional + React Email templates</div></div>
+    <div class="stack-row"><div class="k">Hosting</div><div class="v"><code>Railway</code> or <code>Fly.io</code> for backend · <code>Vercel</code> for frontend</div></div>
+    <div class="stack-row"><div class="k">LLM Observability</div><div class="v"><code>Langfuse</code> (self-host free) or <code>Helicone</code></div></div>
+    <div class="stack-row"><div class="k">Errors</div><div class="v"><code>Sentry</code> free tier</div></div>
+  </div>
+
+</div>
+</body>
+</html>
